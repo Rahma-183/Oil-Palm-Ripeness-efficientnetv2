@@ -1,0 +1,33 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+venv/
+env/
+ENV/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# Dataset directories (exceeds GitHub 100 MB limit)
+Dataset_Kelapa_Sawit/
+Dataset_Kelapa_Sawit_Fixed/
+*.zip
+*.tar.gz
+
+# Model weights (host on Hugging Face Spaces / GitHub Releases)
+*.pth
+*.pt
+*.onnx
+*.bin
+
+# Academic reports and private notes (excluded from public portfolio repo)
+*.pdf
+PANDUAN_PRIBADI_GITHUB_CV.md
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

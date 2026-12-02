@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalmVision AI | Oil Palm FFB Ripeness Classification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-magenta"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+
+  <div class="page-shell">
+    <header class="navbar">
+      <a href="#top" class="brand">
+        <span class="brand-mark"></span>
+        <span class="brand-name">PalmVision</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#inference">Live Demo</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#architecture">Methodology</a>
+      </nav>
+      <a href="#inference" class="btn btn-gradient btn-sm">Try Inference</a>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <span class="eyebrow">Computer Vision &amp; Explainable AI</span>
+          <h1>Oil Palm Ripeness<br />Intelligence</h1>
+          <p class="hero-desc">
+            Automated 6-class Fresh Fruit Bunch (FFB) maturity grading powered by
+            EfficientNetV2-S, Two-Phase Transfer Learning, and Grad-CAM visual attribution.
+          </p>
+          <div class="hero-actions">
+            <a href="#inference" class="btn btn-pink">Run Classification</a>
+            <a href="#benchmarks" class="btn btn-ghost">View Evaluation</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="glass-showcase">
+            <div class="showcase-header">
+              <span class="status-dot"></span>
+              <span class="showcase-title">EfficientNetV2-S Telemetry</span>
+              <span class="badge-tag">ImageNet-21k</span>
+            </div>
+            <div class="telemetry-grid">
+              <div class="metric-tile">
+                <span class="metric-label">Test Accuracy</span>
+                <span class="metric-value">76.48%</span>
+                <span class="metric-delta">+13.63% vs Baseline</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Macro F1-Score</span>
+                <span class="metric-value">0.7568</span>
+                <span class="metric-delta">+23.25% vs Baseline</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Cohen's Kappa</span>
+                <span class="metric-value">0.6912</span>
+                <span class="metric-delta">Substantial Agreement</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Unripe Recall</span>
+                <span class="metric-value">100%</span>
+                <span class="metric-delta">Zero Unripe Missed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-Column Highlights -->
+      <section class="highlights" id="architecture">
+        <article class="feature-card">
+          <h3>Two-Phase Fine-Tuning</h3>
+          <p>
+            Phase 1 freezes the pretrained backbone for 12 epochs using OneCycleLR, followed by
+            Phase 2 full unfreezing with discriminative learning rates (1e-5 backbone, 1e-4 head).
+          </p>
+          <a href="#benchmarks" class="pill-tag pill-violet">EfficientNetV2-S</a>
+        </article>
+
+        <article class="feature-card">
+          <h3>Imbalance Mitigation</h3>
+          <p>
+            Combines Focal Loss (gamma = 2.0, label smoothing = 0.1) with square-root smoothed
+            class weights and dynamic data augmentation to stabilize minority class gradients.
+          </p>
+          <a href="#benchmarks" class="pill-tag pill-pink">Focal Loss</a>
+        </article>
+
+        <article class="feature-card">
+          <h3>Visual Explainability</h3>
+          <p>
+            Integrates Grad-CAM on the final convolutional block to verify predictions focus
+            strictly on fruitlet color and bunch texture rather than plantation background noise.
+          </p>
+          <a href="#inference" class="pill-tag pill-indigo">Grad-CAM XAI</a>
+        </article>
+      </section>
+
+      <!-- Live Inference Studio -->
+      <section class="section-block" id="inference">
+        <div class="section-heading">
+          <h2>Interactive Inference Studio</h2>
+          <p>
+            Upload an oil palm bunch image to inspect predicted maturity class, probability
+            distribution across all 6 fractions, and Grad-CAM focus heatmap.
+          </p>
+        </div>
+
+        <div class="studio-panel">
+          <div class="api-bar">
+            <label for="apiUrlInput">Inference API Endpoint (FastAPI / Hugging Face Spaces)</label>
+            <div class="api-controls">
+              <input
+                type="url"
+                id="apiUrlInput"
+                placeholder="https://your-space.hf.space/predict (leave empty for local preview mode)"
+              />
+              <span id="modeBadge" class="mode-badge">Preview Mode</span>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="upload-column">
+              <div id="dropZone" class="drop-zone">
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+                <div class="drop-content" id="dropContent">
+                  <div class="upload-ring"></div>
+                  <h4>Drop FFB Image Here</h4>
+                  <p>Supports JPG, PNG, or WEBP. Click to browse from device.</p>
+                  <button type="button" class="btn btn-gradient btn-sm" id="browseBtn">
+                    Select Image
+                  </button>
+                </div>
+                <img id="previewImage" class="preview-image hidden" alt="Uploaded oil palm bunch" />
+              </div>
+
+              <div class="action-row">
+                <button type="button" class="btn btn-pink" id="predictBtn" disabled>
+                  Analyze Ripeness
+                </button>
+                <button type="button" class="btn btn-ghost" id="resetBtn">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="results-column">
+              <div class="result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker">Predicted Fraction</span>
+                    <h3 id="predictedLabel">Awaiting Input</h3>
+                  </div>
+                  <div class="confidence-pill" id="confidenceValue">--%</div>
+                </div>
+                <p class="quality-note" id="qualityNote">
+                  Upload an image and run analysis to view maturity classification and mill quality guidance.
+                </p>
+
+                <div class="prob-list" id="probList">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="gradcam-card">
+                <div class="gradcam-header">
+                  <h4>Grad-CAM Spatial Attribution</h4>
+                  <span class="subtle-label">Target Layer: backbone.blocks[-1][-1]</span>
+                </div>
+                <div class="gradcam-frame" id="gradcamFrame">
+                  <span class="placeholder-text">
+                    Grad-CAM heatmap overlay will appear here after inference.
+                  </span>
+                  <img id="gradcamImage" class="gradcam-image hidden" alt="Grad-CAM visualization" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Benchmarks Section -->
+      <section class="section-block" id="benchmarks">
+        <div class="section-heading">
+          <h2>Model Evaluation &amp; Benchmarks</h2>
+          <p>
+            Evaluated on 455 unseen test images with zero train-validation-test leakage against a
+            fairly trained hybrid CNN-SVM baseline.
+          </p>
+        </div>
+
+        <div class="benchmark-grid">
+          <div class="glass-card">
+            <h4>Model Comparison (Test Set)</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>EfficientNetV2-S</th>
+                    <th>SVM Baseline</th>
+                    <th>Gain</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Accuracy</td>
+                    <td><strong>76.48%</strong></td>
+                    <td>62.86%</td>
+                    <td class="gain">+13.63%</td>
+                  </tr>
+                  <tr>
+                    <td>Macro F1-Score</td>
+                    <td><strong>0.7568</strong></td>
+                    <td>0.5244</td>
+                    <td class="gain">+23.25%</td>
+                  </tr>
+                  <tr>
+                    <td>Micro F1-Score</td>
+                    <td><strong>0.7648</strong></td>
+                    <td>0.6286</td>
+                    <td class="gain">+13.63%</td>
+                  </tr>
+                  <tr>
+                    <td>Cohen's Kappa</td>
+                    <td><strong>0.6912</strong></td>
+                    <td>0.4887</td>
+                    <td class="gain">+0.2024</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h4>Per-Class Performance (EfficientNetV2-S)</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Support</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>empty_bunch</td>
+                    <td>0.73</td>
+                    <td><strong>1.00</strong></td>
+                    <td>0.84</td>
+                    <td>32</td>
+                  </tr>
+                  <tr>
+                    <td>overripe</td>
+                    <td><strong>1.00</strong></td>
+                    <td>0.79</td>
+                    <td>0.88</td>
+                    <td>63</td>
+                  </tr>
+                  <tr>
+                    <td>ripe</td>
+                    <td>0.87</td>
+                    <td>0.69</td>
+                    <td>0.77</td>
+                    <td>169</td>
+                  </tr>
+                  <tr>
+                    <td>rotten</td>
+                    <td>0.69</td>
+                    <td>0.69</td>
+                    <td>0.69</td>
+                    <td>29</td>
+                  </tr>
+                  <tr>
+                    <td>underripe</td>
+                    <td>0.73</td>
+                    <td>0.77</td>
+                    <td>0.75</td>
+                    <td>139</td>
+                  </tr>
+                  <tr>
+                    <td>unripe</td>
+                    <td>0.43</td>
+                    <td><strong>1.00</strong></td>
+                    <td>0.61</td>
+                    <td>23</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Light Showcase Strip (Matching Reference Contrast Footer) -->
+    <footer class="footer-strip">
+      <div class="footer-header">
+        <h3>Architecture Stack</h3>
+        <span>End-to-End Production Computer Vision Pipeline</span>
+      </div>
+      <div class="stack-cards">
+        <div class="stack-card card-indigo">
+          <span class="stack-kicker">Deep Learning</span>
+          <h4>PyTorch &amp; timm</h4>
+          <p>EfficientNetV2-S pretrained on ImageNet-21k with custom BatchNorm-Dropout head.</p>
+        </div>
+        <div class="stack-card card-magenta">
+          <span class="stack-kicker">Explainability</span>
+          <h4>Grad-CAM XAI</h4>
+          <p>Spatial activation heatmaps for transparent quality control at palm oil mills.</p>
+        </div>
+        <div class="stack-card card-navy">
+          <span class="stack-kicker">Deployment</span>
+          <h4>Vercel + FastAPI</h4>
+          <p>Decoupled static frontend paired with containerized Docker inference API.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
